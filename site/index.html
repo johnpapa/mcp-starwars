@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Star Wars MCP server</title>
+    <meta name="description" content="Try the tools of the Star Wars MCP server in your browser, with live data." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='13' cy='13' r='10' fill='%23ffd9a0'/><circle cx='24' cy='20' r='6' fill='%23ff7a50'/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <svg class="scene" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop offset="0" stop-color="#1d1626" />
+            <stop offset=".55" stop-color="#7a3048" />
+            <stop offset="1" stop-color="#f08a55" />
+          </linearGradient>
+          <linearGradient id="far" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9543f" />
+            <stop offset="1" stop-color="#8c3b3c" />
+          </linearGradient>
+          <linearGradient id="near" x2="0" y2="1">
+            <stop offset="0" stop-color="#4b2230" />
+            <stop offset="1" stop-color="#17131c" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h1440v420H0z" />
+        <g fill="#fff" opacity=".7">
+          <circle cx="90" cy="60" r="1.5" /><circle cx="260" cy="34" r="1" /><circle cx="410" cy="88" r="1.5" />
+          <circle cx="585" cy="28" r="1" /><circle cx="742" cy="70" r="1.5" /><circle cx="905" cy="36" r="1" />
+          <circle cx="1260" cy="48" r="1.5" /><circle cx="1372" cy="96" r="1" />
+        </g>
+        <circle cx="1010" cy="214" r="74" fill="#ffe2ae" />
+        <circle cx="1168" cy="268" r="44" fill="#ff7a50" />
+        <path fill="url(#far)" d="M0 316c190-58 330-30 520-8s300-44 480-28 290 40 440 6v134H0z" />
+        <path fill="#6b2d38" d="M0 352c240 26 420-34 650-22s360 56 790 6v84H0z" />
+        <path fill="url(#near)" d="M0 392c260-46 520-34 760-10s460 4 680-22v60H0z" />
+      </svg>
+      <div class="wrap">
+        <h1>Star Wars MCP server</h1>
+        <p>See how an AI agent gets real data from an API. Ask a question, and watch the tool call behind the answer.</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p id="loading">Starting the server…</p>
+      <noscript><p>The demo needs JavaScript. The setup steps below don't.</p></noscript>
+
+      <section id="demo" hidden aria-label="Demo">
+        <h2>Ask a question</h2>
+        <div id="questions"></div>
+
+        <div class="panes">
+          <form id="call">
+            <h2>Tool call</h2>
+            <label for="tool">Tool</label>
+            <select id="tool"></select>
+            <p id="about"></p>
+            <div id="fields"></div>
+            <button type="submit" class="primary">Call the tool</button>
+          </form>
+          <div id="answer">
+            <h2>Answer</h2>
+            <p id="status" role="status"></p>
+            <div id="output"></div>
+            <details>
+              <summary>MCP messages for this call</summary>
+              <div id="messages"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What's real here</h2>
+        <p>
+          This page runs the server's own code, with a real MCP client. The data comes live from <a href="https://swapi.dev">swapi.dev</a>.
+        </p>
+        <p>
+          Two things differ from everyday use. There's no AI model, so you pick the tool that an agent would choose. And
+          the server runs inside this page, where an agent would start it with Node.js.
+        </p>
+      </section>
+
+      <section>
+        <h2>Use it with your agent</h2>
+        <p>You need <a href="https://nodejs.org">Node.js</a> 20 or later.</p>
+        <h3>Claude Code</h3>
+        <div class="snippet">
+          <pre tabindex="0"><code>claude mcp add starwars -- npx -y @johnpapa/mcp-starwars</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <h3>VS Code</h3>
+        <div class="snippet">
+          <pre tabindex="0"><code>code --add-mcp '{"name":"starwars","type":"stdio","command":"npx","args":["-y","@johnpapa/mcp-starwars"]}'</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <p>Then ask your agent: “Which Star Wars characters are taller than Darth Vader?”</p>
+        <p>
+          <a href="https://github.com/johnpapa/mcp-starwars#setup">More setup steps</a> and the
+          <a href="https://github.com/johnpapa/mcp-starwars">source code</a> are on GitHub.
+        </p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <p>By <a href="https://github.com/johnpapa">John Papa</a>. A fan-made demo, not connected with Lucasfilm or Disney.</p>
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

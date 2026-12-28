@@ -10,6 +10,8 @@
 [![Install with NPM in VS Code](https://img.shields.io/badge/VS_Code-NPM-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode:mcp/install?%7B%22name%22%3A%22starwars%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40johnpapa%2Fmcp-starwars%22%5D%2C%22env%22%3A%7B%7D%7D)
 [![Install with NPM in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-NPM-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect?url=vscode-insiders:mcp/install?%7B%22name%22%3A%22starwars%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40johnpapa%2Fmcp-starwars%22%5D%2C%22env%22%3A%7B%7D%7D)
 
+**[Try the live demo](https://johnpapa.github.io/mcp-starwars/)**
+
 [Features](#features) • [Tools](#tools) • [Setup](#setup) • [Try it](#try-it) • [Run it locally](#run-it-locally)
 
 </div>
@@ -134,6 +136,10 @@ Expand the tool call in the chat to check that the answer came from the server.
    ```
 
 To use your local build in VS Code, open this folder. `.vscode/mcp.json` points to `dist/index.js`.
+
+### Live demo
+
+The [live demo](https://johnpapa.github.io/mcp-starwars/) runs the server's own code in a web page, with a real MCP client. There's no AI model in it, so you pick the tool that an agent would choose. Its files are in `site/`. To run it on your machine, use `npm run demo` and open `http://localhost:8000`.
 
 ### Docker
 
