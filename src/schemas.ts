@@ -107,7 +107,7 @@ export const StarshipSchema = VehicleSchema.extend({
 export type Starship = z.infer<typeof StarshipSchema>;
 
 // Collection response schema - used for list endpoints
-export const CollectionSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
+export const CollectionSchema = <T extends z.ZodType>(itemSchema: T) =>
   z.object({
     count: z.number(),
     next: z.string().url().nullable(),
@@ -123,33 +123,32 @@ export const SpeciesCollectionSchema = CollectionSchema(SpeciesSchema);
 export const VehicleCollectionSchema = CollectionSchema(VehicleSchema);
 export const StarshipCollectionSchema = CollectionSchema(StarshipSchema);
 
-// Tool input schemas for single resource retrieval
-export const GetPeopleByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
+// SWAPI IDs are positive whole numbers. Accept them as numbers or strings.
+const IdSchema = z
+  .union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/, "ID must be a positive whole number")])
+  .describe("The numeric SWAPI ID, for example 1");
 
-export const GetPlanetByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
+// Tool input schema for single resource retrieval
+export const GetByIdSchema = z.object({ id: IdSchema });
 
-export const GetFilmByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
-
-export const GetSpeciesByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
-
-export const GetVehicleByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
-
-export const GetStarshipByIdSchema = z.object({
-  id: z.string().or(z.number()),
-});
-
-// Tool input schemas for list endpoints with optional pagination
+// Tool input schema for list endpoints with search and pagination
 export const ListResourceSchema = z.object({
-  page: z.number().optional().default(1),
-  search: z.string().optional(),
+  page: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .default(1)
+    .describe("The page to retrieve. Only used when fetchAllPages is false."),
+  search: z.string().optional().describe("Full or partial name (or title, for films) to search for"),
+  fetchAllPages: z
+    .boolean()
+    .optional()
+    .default(true)
+    .describe("Whether to automatically fetch all pages of results (defaults to true)"),
+});
+
+// Tool input schema for cache management
+export const CacheControlSchema = z.object({
+  endpoint: z.string().optional().describe("Optional specific endpoint to clear from cache. Leave empty to clear all."),
 });
