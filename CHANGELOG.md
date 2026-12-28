@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/johnpapa/mcp-starwars/compare/1.0.1...1.0.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* repair paging, caching and stdio logging, and move to MCP SDK v2 ([#8](https://github.com/johnpapa/mcp-starwars/issues/8)) ([4e53afc](https://github.com/johnpapa/mcp-starwars/commit/4e53afc93e8102f6108565a4dbe7f9d3ec9e7b1b)), closes [#7](https://github.com/johnpapa/mcp-starwars/issues/7)
+
 ## [1.0.1](https://github.com/johnpapa/mcp-starwars/compare/1.0.0...1.0.1) (2025-04-09)
 
 
