@@ -1,6 +1,10 @@
 // Generic caching utilities that can be used with any API
-import axios, { AxiosError } from "axios";
+import axios from "axios";
 import NodeCache from "node-cache";
+import { logger } from "./logger.js";
+
+// Give up on an API that never answers, so a tool call can't hang
+const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * Configuration options for creating a cache instance
@@ -45,12 +49,6 @@ export class ApiCacheService {
   };
 
   /**
-   * A map of custom TTL values for specific endpoints
-   * @private
-   */
-  private customTtls: Map<string, number> = new Map();
-
-  /**
    * Creates a new instance of the API cache service
    * @param baseUrl - Base URL for the API
    * @param options - Cache configuration options
@@ -87,6 +85,35 @@ export class ApiCacheService {
   }
 
   /**
+   * Looks up a cached value and counts the hit
+   * @returns The cached value, or undefined when it isn't cached
+   */
+  getCached<T>(endpoint: string, params?: Record<string, string | number>): T | undefined {
+    const cached = this.cache.get<T>(this.createCacheKey(endpoint, params));
+    if (cached !== undefined) {
+      this.stats.totalRequests++;
+      this.stats.hits++;
+      logger.info(`[Cache Hit] ${endpoint}`);
+    }
+    return cached;
+  }
+
+  /**
+   * Stores a value in the cache
+   * @param ttl - Time to live in seconds (defaults to the cache's standard TTL)
+   */
+  store<T>(endpoint: string, params: Record<string, string | number> | undefined, value: T, ttl?: number): void {
+    const cacheKey = this.createCacheKey(endpoint, params);
+    try {
+      if (ttl === undefined) this.cache.set(cacheKey, value);
+      else this.cache.set(cacheKey, value, ttl);
+    } catch (error) {
+      // node-cache throws when it is full. The data is still good, so carry on without caching it.
+      logger.error(`[Cache] Could not store ${cacheKey}`, error);
+    }
+  }
+
+  /**
    * Fetches data from an API with caching
    * @param endpoint - API endpoint path
    * @param params - Optional query parameters
@@ -100,67 +127,39 @@ export class ApiCacheService {
     skipCache = false,
     retryOptions = { maxRetries: 3, delay: 2000 }
   ): Promise<T> {
-    const cacheKey = this.createCacheKey(endpoint, params);
-    this.stats.totalRequests++;
-
-    // Try cache first if not explicitly skipping
     if (!skipCache) {
-      const cachedData = this.cache.get<T>(cacheKey);
-      if (cachedData) {
-        this.stats.hits++;
-        console.log(
-          `[Cache Hit] ${endpoint} (Hit Rate: ${((this.stats.hits / this.stats.totalRequests) * 100).toFixed(1)}%)`
-        );
-        return cachedData;
-      }
+      const cached = this.getCached<T>(endpoint, params);
+      if (cached !== undefined) return cached;
     }
 
+    this.stats.totalRequests++;
     this.stats.misses++;
-    console.log(`[Cache Miss] Fetching ${endpoint} from API`);
 
-    // Determine the full URL
     const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`;
 
-    try {
-      const startTime = Date.now();
-      const response = await axios.get<T>(url, { params });
-      const duration = Date.now() - startTime;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const startTime = Date.now();
+        const response = await axios.get<T>(url, { params, timeout: REQUEST_TIMEOUT_MS });
+        logger.info(`[API] ${endpoint} fetched in ${Date.now() - startTime}ms`);
 
-      console.log(`[API] ${endpoint} fetched in ${duration}ms`);
+        if (!skipCache) this.store(endpoint, params, response.data);
+        return response.data;
+      } catch (error) {
+        if (!axios.isAxiosError(error)) throw error;
 
-      // Store in cache unless explicitly skipped
-      if (!skipCache) {
-        this.cache.set(cacheKey, response.data);
-      }
-
-      return response.data;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError;
-
-        if (axiosError.response?.status === 404) {
-          console.error(`[Error] Resource not found: ${endpoint}`);
+        if (error.response?.status === 404) {
           throw new Error(`Resource not found: ${endpoint}`);
         }
 
-        if (axiosError.response?.status === 429) {
-          console.error(
-            `[Rate Limited] API rate limit exceeded for ${endpoint}, retrying in ${retryOptions.delay}ms...`
-          );
-          // Wait and retry on rate limiting
+        if (error.response?.status === 429 && attempt < retryOptions.maxRetries) {
+          logger.info(`[Rate Limited] ${endpoint}, retrying in ${retryOptions.delay}ms`);
           await new Promise((resolve) => setTimeout(resolve, retryOptions.delay));
-          return this.fetchWithCache<T>(endpoint, params, skipCache, {
-            ...retryOptions,
-            maxRetries: retryOptions.maxRetries - 1,
-          });
+          continue;
         }
 
-        console.error(`[API Error] ${axiosError.message} for ${endpoint}`);
-        throw new Error(`API Error: ${axiosError.message}`);
+        throw new Error(`API Error: ${error.message}`);
       }
-
-      console.error(`[Unexpected Error] ${error instanceof Error ? error.message : String(error)}`);
-      throw new Error(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -186,34 +185,12 @@ export class ApiCacheService {
       // Clear only entries related to this pattern
       const keysToDelete = this.cache.keys().filter((key) => key.includes(pattern));
       keysToDelete.forEach((key) => this.cache.del(key));
-      console.log(`[Cache] Cleared ${keysToDelete.length} entries matching pattern: ${pattern}`);
+      logger.info(`[Cache] Cleared ${keysToDelete.length} entries matching pattern: ${pattern}`);
     } else {
       // Clear all entries
       const count = this.cache.keys().length;
       this.cache.flushAll();
-      console.log(`[Cache] Cleared all ${count} cached entries`);
+      logger.info(`[Cache] Cleared all ${count} cached entries`);
     }
-  }
-
-  /**
-   * Utility function to extract an ID from the last segment of a URL
-   * @param url - The full URL
-   * @returns The extracted ID
-   */
-  extractIdFromUrl(url: string): string {
-    const parts = url.split("/").filter(Boolean);
-    return parts[parts.length - 1];
-  }
-
-  /**
-   * Stores a value in the cache with a custom TTL
-   * @param key - The cache key or endpoint
-   * @param value - The value to store
-   * @param ttl - Time to live in seconds
-   */
-  storeWithCustomTtl<T>(key: string, value: T, ttl: number = 0): void {
-    const cacheKey = key.startsWith("http") ? this.createCacheKey(key) : key;
-    this.cache.set(cacheKey, value, ttl);
-    console.log(`[Cache] Stored "${key}" with TTL: ${ttl || "default"}s`);
   }
 }

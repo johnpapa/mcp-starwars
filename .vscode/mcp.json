@@ -2,15 +2,9 @@
   "inputs": [],
   "servers": {
     "mcp-starwars": {
-      // "command": "npx",
+      "type": "stdio",
       "command": "node",
-      "args": [
-        // "-y",
-        // "@johnpapa/mcp-starwars"
-        // "/Users/papa/_git/mcp-starwars/dist/index.js"
-        "_git/mcp-starwars/dist/index.js"
-      ],
-      "env": {}
+      "args": ["${workspaceFolder}/dist/index.js"]
     }
   }
 }
