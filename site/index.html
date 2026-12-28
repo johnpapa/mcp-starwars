@@ -86,19 +86,58 @@
       </section>
 
       <section>
-        <h2>Use it with your agent</h2>
+        <h2>Use it in Claude or GitHub Copilot</h2>
         <p>You need <a href="https://nodejs.org">Node.js</a> 20 or later.</p>
         <h3>Claude Code</h3>
+        <p>Run this in a terminal:</p>
         <div class="snippet">
           <pre tabindex="0"><code>claude mcp add starwars -- npx -y @johnpapa/mcp-starwars</code></pre>
           <button type="button" class="copy">Copy</button>
         </div>
-        <h3>VS Code</h3>
+        <h3>Claude Desktop</h3>
+        <ol>
+          <li>
+            Open Settings from the Claude menu in the menu bar, then select <b>Developer</b> and <b>Edit Config</b>. If
+            you don't see Developer, open <code>claude_desktop_config.json</code> yourself. On a Mac, it's in
+            <code>~/Library/Application Support/Claude</code>. On Windows, it's in <code>%APPDATA%\Claude</code>.
+          </li>
+          <li>
+            Add this entry inside the outer braces. If the file already has other settings, such as <code>preferences</code>, keep them and put
+            <code>mcpServers</code> next to them, with a comma between.
+          </li>
+          <li>Quit Claude completely, and open it again.</li>
+        </ol>
+        <div class="snippet">
+          <pre tabindex="0"><code>"mcpServers": {
+  "starwars": {
+    "command": "npx",
+    "args": ["-y", "@johnpapa/mcp-starwars"]
+  }
+}</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <h3>GitHub Copilot in VS Code</h3>
+        <p>Run this in a terminal, then use Copilot Chat in agent mode:</p>
         <div class="snippet">
           <pre tabindex="0"><code>code --add-mcp '{"name":"starwars","type":"stdio","command":"npx","args":["-y","@johnpapa/mcp-starwars"]}'</code></pre>
           <button type="button" class="copy">Copy</button>
         </div>
-        <p>Then ask your agent: “Which Star Wars characters are taller than Darth Vader?”</p>
+        <h3>GitHub Copilot CLI</h3>
+        <p>Run this in a terminal:</p>
+        <div class="snippet">
+          <pre tabindex="0"><code>copilot mcp add starwars -- npx -y @johnpapa/mcp-starwars</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <h3>Try it</h3>
+        <p>
+          Ask for something exact: “What are the cargo capacity and hyperdrive rating of the Millennium Falcon, and which
+          films is it in?”
+        </p>
+        <p>
+          An agent may answer an easy question, such as “Who is Luke Skywalker?”, from memory. To make it use the server,
+          add “use the Star Wars MCP server”. When it does, the reply shows a tool call with the name
+          <code>starwars</code>.
+        </p>
         <p>
           <a href="https://github.com/johnpapa/mcp-starwars#setup">More setup steps</a> and the
           <a href="https://github.com/johnpapa/mcp-starwars">source code</a> are on GitHub.

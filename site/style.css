@@ -62,8 +62,19 @@ h3 {
 section {
   padding-block: 28px;
 }
-section > p {
+section > p,
+ol {
   max-width: 42em;
+}
+ol {
+  padding-inline-start: 1.4em;
+}
+li {
+  margin-bottom: 8px;
+}
+p code,
+li code {
+  overflow-wrap: anywhere;
 }
 a {
   color: var(--cool);
