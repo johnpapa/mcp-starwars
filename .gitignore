@@ -10,5 +10,6 @@ Thumbs.db
 
 # Ignore any generated files
 dist
+_site
 build
 tsconfig.tsbuildinfo

@@ -10,6 +10,8 @@
 [![Install with NPM in VS Code](https://img.shields.io/badge/VS_Code-NPM-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode:mcp/install?%7B%22name%22%3A%22starwars%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40johnpapa%2Fmcp-starwars%22%5D%2C%22env%22%3A%7B%7D%7D)
 [![Install with NPM in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-NPM-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect?url=vscode-insiders:mcp/install?%7B%22name%22%3A%22starwars%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40johnpapa%2Fmcp-starwars%22%5D%2C%22env%22%3A%7B%7D%7D)
 
+**[Try the live demo](https://johnpapa.github.io/mcp-starwars/)**
+
 [Features](#features) • [Tools](#tools) • [Setup](#setup) • [Try it](#try-it) • [Run it locally](#run-it-locally)
 
 </div>
@@ -62,7 +64,32 @@ An MCP server for [SWAPI, the Star Wars API](https://swapi.dev). _The main goal 
 
 You need [Node.js](https://nodejs.org) 20 or later. Your MCP host starts the server for you with `npx`.
 
-### VS Code
+### Claude Code
+
+```bash
+claude mcp add starwars -- npx -y @johnpapa/mcp-starwars
+```
+
+### Claude Desktop
+
+1. Open **Settings** from the Claude menu in the menu bar, then select **Developer** and **Edit Config**. If you don't see **Developer**, open `claude_desktop_config.json` yourself. On a Mac, it's in `~/Library/Application Support/Claude`. On Windows, it's in `%APPDATA%\Claude`.
+2. Add the `mcpServers` part. If the file already has other settings, such as `preferences`, keep them and put `mcpServers` next to them:
+
+   ```json
+   {
+     "preferences": {},
+     "mcpServers": {
+       "starwars": {
+         "command": "npx",
+         "args": ["-y", "@johnpapa/mcp-starwars"]
+       }
+     }
+   }
+   ```
+
+3. Quit Claude completely, and open it again.
+
+### GitHub Copilot in VS Code
 
 Use an install button at the top of this page, or run:
 
@@ -72,15 +99,15 @@ code --add-mcp '{"name":"starwars","type":"stdio","command":"npx","args":["-y","
 
 For VS Code Insiders, use `code-insiders` instead of `code`.
 
-### Claude Code
+### GitHub Copilot CLI
 
 ```bash
-claude mcp add starwars -- npx -y @johnpapa/mcp-starwars
+copilot mcp add starwars -- npx -y @johnpapa/mcp-starwars
 ```
 
 ### Share it with a project
 
-Add a `.mcp.json` file to the root of the project. Claude Code reads it, and so does [Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+Add a `.mcp.json` file to the root of the project. Claude Code reads it, and so do [Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers).
 
 ```json
 {
@@ -94,19 +121,15 @@ Add a `.mcp.json` file to the root of the project. Claude Code reads it, and so 
 }
 ```
 
-### Other MCP hosts
-
-Most hosts, including Claude Desktop, use the same `mcpServers` entry in their own settings file.
-
 ## Try it
 
-Ask your agent a question that needs Star Wars data. It asks before it runs a tool.
+Ask for something exact, so the agent looks it up. It asks before it runs a tool.
 
+- What are the cargo capacity and hyperdrive rating of the Millennium Falcon, and which films is it in?
 - Which Star Wars characters are taller than Darth Vader?
 - What planets have a desert climate, and which films are they in?
-- Compare the Millennium Falcon with an X-wing.
 
-Expand the tool call in the chat to check that the answer came from the server.
+An agent may answer an easy question, such as "Who is Luke Skywalker?", from memory. To make it use the server, add "use the Star Wars MCP server". When it does, the reply shows a tool call with the name `starwars`.
 
 ## Run it locally
 
@@ -134,6 +157,10 @@ Expand the tool call in the chat to check that the answer came from the server.
    ```
 
 To use your local build in VS Code, open this folder. `.vscode/mcp.json` points to `dist/index.js`.
+
+### Live demo
+
+The [live demo](https://johnpapa.github.io/mcp-starwars/) runs the server's own code in a web page, with a real MCP client. There's no AI model in it, so you pick the tool that an agent would choose. Its files are in `site/`. To run it on your machine, use `npm run demo` and open `http://localhost:8000`.
 
 ### Docker
 
